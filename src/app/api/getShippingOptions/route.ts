@@ -76,7 +76,8 @@ export async function POST(request: NextRequest) {
             collected_information: { shipping_details: body.shipping_details as any },
             shipping_options: applicableOptions as Stripe.Emptyable<any[]>,
         });
-        return new NextResponse(JSON.stringify(applicableRateIds));
+
+        return new NextResponse(JSON.stringify(applicableRates));
     } catch (e) {
         console.error(e);
         return new NextResponse(undefined, { status: 500 });

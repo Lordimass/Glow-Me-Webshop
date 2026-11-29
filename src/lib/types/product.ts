@@ -244,6 +244,15 @@ export class Basket {
         else return this.deserialize(basketString);
     }
 
+    /**
+     * Save the basket to `localStorage`.
+     *
+     * Must be called from the client!
+     */
+    save() {
+        localStorage.setItem("basket", JSON.stringify(this))
+    }
+
     /** Convert a serialized basket string from {@link JSON.stringify} into a basket object */
     private static deserialize(serialized: string): Basket {
         const json = JSON.parse(serialized);

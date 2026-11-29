@@ -14,8 +14,8 @@ export * from "./formatting.ts"
 export * from "./price.ts"
 
 export function isProduction() {
-    return true; // Override dev environment to show production products as needed.
-    // return process.env.NODE_ENV === "production";
+    // return true; // Override dev environment to show production products as needed.
+    return process.env.NODE_ENV === "production";
 }
 
 export function isVideo(src?: string) {

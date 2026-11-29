@@ -1,8 +1,8 @@
 import {stripe} from "@/lib/stripe/server.ts";
 import {type NextRequest, NextResponse} from "next/server";
 import Stripe from "stripe";
-import handleCheckoutSessionCompleted from "@/app/api/stripeWebhook/checkout.session.completed.ts";
 import {handleRefundCreated} from "@/app/api/stripeWebhook/refund.created.ts";
+import handleCheckoutSessionCompleted from "@/app/api/stripeWebhook/checkout.session.completed.ts";
 
 /**
  * Endpoint for Stripe webhooks. Authenticates requests and forwards the request
