@@ -3,9 +3,6 @@ import {BasketProduct} from "@/lib";
 import {getCheckoutSessionItems} from "@/lib/functions/checkoutSessionUtils.ts";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {createServiceRoleClient} from "@/lib/supabase/server.ts";
-import {GAItem} from "@/lib/types/ga.ts";
-import {sendGA4Event} from "@/lib/ga/server.ts";
-import {NextResponse} from "next/server";
 
 export default async function handleCheckoutSessionCompleted(
     event: Stripe.CheckoutSessionCompletedEvent,
@@ -18,7 +15,6 @@ export default async function handleCheckoutSessionCompleted(
 
     const errors = [];
     for (let action of [
-        () => triggerGA4PurchaseEvent(event.data.object, lineItems),
         () => updateStock(supabase, lineItems),
         () => createRMOrder(event.data.object, lineItems),
     ]) {
@@ -161,52 +157,4 @@ function calculatePackageFormat(prods: BasketProduct[], weight: number) {
         }
     }
     return "smallParcel";
-}
-
-/**
- * Triggers a GA4 purchase event for the completed checkout
- * @param session The checkout session associated with the order.
- * @param prods The products with ordered quantities associated with the order.
- */
-async function triggerGA4PurchaseEvent(
-    session: Stripe.Checkout.Session,
-    prods: BasketProduct[],
-) {
-    // Extract client ID and session ID, use null if no client ID provided
-    const client_id =
-        session.metadata?.gaClientID === "" || !session.metadata?.gaClientID
-            ? "dummyID"
-            : session.metadata?.gaClientID;
-    const session_id = Number(session.metadata!.gaSessionID);
-
-    // Compile payload for GA4.
-    const items = prods.map((p) => new GAItem(p)); // Map to GA4 item format
-    console.log("GAItems are:", items);
-    const payload = {
-        client_id,
-        events: [
-            {
-                name: "purchase",
-                params: {
-                    debug_mode: process.env.NEXT_PUBLIC_ENVIRONMENT === "DEVELOPMENT",
-                    session_id,
-                    transaction_id: session.id, // Stripe Checkout Session ID is the ID of an order/transaction.
-                    shipping: (session.total_details?.amount_shipping ?? 0) / 100,
-                    tax: (session.total_details?.amount_tax ?? 0) / 100,
-                    value:
-                        ((session.amount_total ?? 0) -
-                            (session.shipping_cost?.amount_total ?? 0)) /
-                        100,
-                    currency: session.currency,
-                    items,
-                },
-            },
-        ],
-    };
-    console.log(
-        `Triggering PURCHASE event for transaction with value ${payload.events[0].params.currency} ${payload.events[0].params.value}`,
-    );
-    if (!(await sendGA4Event(payload))) {
-        throw new NextResponse("Failed to trigger GA4 Purchase Event", {status: 500});
-    }
 }
