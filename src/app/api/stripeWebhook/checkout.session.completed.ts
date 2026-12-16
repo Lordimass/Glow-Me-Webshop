@@ -109,7 +109,7 @@ async function createRMOrder(
                                         SKU: prod.sku,
                                         quantity: prod.basketQuantity,
                                         unitValue: prod.price / (prod.basketQuantity * 1.2), // Excluding tax for customs
-                                        unitWeightInGrams: prod.metadata.weight ?? 1,
+                                        unitWeightInGrams: prod.metadata.weight ?? 100,
                                         customsDescription: prod.metadata.customs_description,
                                         originCountryCode: prod.metadata.origin_country_code,
                                         customsDeclarationCategory: "saleOfGoods",

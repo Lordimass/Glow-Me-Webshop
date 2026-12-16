@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "dev": "concurrently --kill-others \"npm run startStripeListener\" \"next dev\"",
+    "dev": "next dev",
     "start": "next start",
     "startStripeListener": "stripe listen --forward-to localhost:8888/api/stripeWebhook --events checkout.session.completed,refund.created",
     "build": "tsc -b && next build",
