@@ -15,7 +15,7 @@ export default async function ProductPage({
   console.log("Page for " + id)
   const supabase = await createClient()
   const productGroups: ProductCollection = await getGroupedProducts(
-      supabase, [id], true, isProduction()
+      supabase, [id], false, isProduction()
   )
   if (!productGroups || productGroups.length === 0) notFound();
 
